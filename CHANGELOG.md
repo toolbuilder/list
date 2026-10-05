@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## v2.0.0
+
+[compare changes](https://github.com/toolbuilder/list/compare/v1.2.4...v2.0.0)
+
+### 💅 Refactors
+
+- ⚠️  Modernize to pure ESM, migrate to node:test, and prune devDependencies ([9d39a06](https://github.com/toolbuilder/list/commit/9d39a06))
+
+### 📖 Documentation
+
+- Update Contributing section to reflect current pnpm workflow ([6eaa9ff](https://github.com/toolbuilder/list/commit/6eaa9ff))
+
+#### ⚠️ Breaking Changes
+
+- ⚠️  Modernize to pure ESM, migrate to node:test, and prune devDependencies ([9d39a06](https://github.com/toolbuilder/list/commit/9d39a06))
+
+### ❤️ Contributors
+
+- Toolbuilder <k_d_hudson@yahoo.com>
+
 ## [1.2.4](https://github.com/toolbuilder/list/compare/v1.2.3...v1.2.4) (2024-11-08)
 
 ## [1.2.3](https://github.com/toolbuilder/list/compare/v1.2.2...v1.2.3) (2024-11-08)

@@ -1,6 +1,6 @@
 {
   "name": "@toolbuilder/list",
-  "version": "1.2.4",
+  "version": "2.0.0",
   "description": "Tiny, mutable, double linked, iterable list.",
   "keywords": [
     "double",
@@ -37,7 +37,7 @@
     "test": "node --test 'test/**/*.test.js'",
     "check": "pnpm run check:types && pnpm run build && pnpm test",
     "validate:package": "npx -y publint && npx -y @arethetypeswrong/cli --pack . --profile esm-only",
-    "release": "changelogen --release"
+    "release": "changelogen --release --no-github"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",
