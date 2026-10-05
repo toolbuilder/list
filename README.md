@@ -526,13 +526,14 @@ See the [change log](./CHANGELOG.md)
 
 Contributions are welcome. Please create a pull request.
 
-* I use [pnpm](https://pnpm.js.org/) instead of npm.
-* Pack file verification requires [pnpm](https://pnpm.io/) to be installed globally.
-  * `npm install -g pnpm`
-  * `pnpm install` to get the dependencies
+* I use [pnpm](https://pnpm.io/) instead of npm.
+* Workflow:
+  * `pnpm install` to install dependencies
   * `pnpm test` to run unit tests
-  * `pnpm run check:packfile` generates pack file to run unit tests against Node ES and CommonJS projects, as well as Electron.
-  * `pnpm run check` validates the package is ready for commit
+  * `pnpm run check:types` to type-check the project
+  * `pnpm run build` to generate TypeScript declaration files
+  * `pnpm run check` to run type checks, build, and tests
+  * `pnpm run validate:package` to validate package exports and types with publint and @arethetypeswrong/cli
 
 ## Issues
 
