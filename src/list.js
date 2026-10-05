@@ -17,20 +17,23 @@ export class Node {
   /**
    * Constructor.
    *
-   * @param {Node<Type>} prev
-   * @param {Node<Type>} next
+   * @param {Node<Type> | null} prev
+   * @param {Node<Type> | null} next
    * @param {Type} value only this property is part of the public API
    */
   constructor (prev, next, value) {
+    /** @type {Node<Type> | null} */
     this.prev = prev
+    /** @type {Node<Type> | null} */
     this.next = next
+    /** @type {Type} */
     this.value = value
   }
 
   release () {
     this.prev = null
     this.next = null
-    this.value = null
+    this.value = /** @type {any} */ (null)
   }
 }
 
@@ -43,7 +46,7 @@ export class List {
   /**
    * Constructor.
    *
-   * @param {Iterable<Type>} [iterable] - builds list using iterable
+   * @param {Iterable<Type> | null} [iterable] - builds list using iterable
    * @example
    * const list = new List([1, 2, 3])
    * console.log([...list]) // prints [1, 2, 3]
@@ -52,11 +55,11 @@ export class List {
     // two dummy nodes at each end of list to eliminate conditional checks on next/prev references
     /**
      * @private
-     * @type {Node<Type>} */
+     * @type {Node<any>} */
     this.head = new Node(null, null, undefined)
     /**
      * @private
-     * @type {Node<Type>} */
+     * @type {Node<any>} */
     this.tail = new Node(this.head, null, undefined)
     this.head.next = this.tail // setup empty list
     /**
@@ -74,7 +77,7 @@ export class List {
    * Static constructor.
    *
    * @template U
-   * @param {Iterable<U>} [iterable] - build list from iterable, may be null
+   * @param {Iterable<U> | null} [iterable] - build list from iterable, may be null
    * @returns {List<U>}
    * @example
    * const list = List.from(['A', 'B'])
@@ -101,59 +104,58 @@ export class List {
   /**
    * Provides the first value in the list. Returns undefined if the list is empty.
    *
-   * @returns {Type} - first value in list
+   * @returns {Type | undefined} - first value in list
    * @example
    * const list = List.from(['a', 'b', 'c'])
    * console.log(list.first()) // prints 'a'
    */
   first () {
-    return (this.length === 0) ? undefined : this.firstNode().value
+    return (this.length === 0) ? undefined : this.firstNode()?.value
   }
 
   /**
    * Provides the last value in the list. Returns undefined if the list is empty.
    *
-   * @returns {Type} - last value in the list
+   * @returns {Type | undefined} - last value in the list
    * @example
    * const list = List.from(['A', 'B', 'C'])
    * console.log(list.last()) // prints 'C'
    */
-
   last () {
-    return (this.length === 0) ? undefined : this.lastNode().value
+    return (this.length === 0) ? undefined : this.lastNode()?.value
   }
 
   /**
    * Provides the first node in the list. Returns undefined if list is empty.
    *
-   * @returns {Node<Type>} - first node in list
+   * @returns {Node<Type> | undefined} - first node in list
    * @example
    * const list = List.from(['a', 'b', 'c'])
    * const node = list.firstNode()
    * console.log(node.value) // prints 'a'
    */
   firstNode () {
-    return (this.length === 0) ? undefined : this.head.next
+    return (this.length === 0) ? undefined : (this.head.next ?? undefined)
   }
 
   /**
    * Provides the last node in the list. Returns undefined if list is empty.
    *
-   * @returns {Node<Type>} - last node in list
+   * @returns {Node<Type> | undefined} - last node in list
    * @example
    * const list = List.from(['A', 'B', 'C'])
    * const node = list.lastNode()
    * console.log(node.value) // prints 'C'
    */
   lastNode () {
-    return (this.length === 0) ? undefined : this.tail.prev
+    return (this.length === 0) ? undefined : (this.tail.prev ?? undefined)
   }
 
   /**
    * Provides the node that comes before the provided node.
    *
-   * @param {Node<Type>} node - any Node element provided by the List instance
-   * @returns {Node<Type>} value - the Node that comes before provided node or undefined if provided node is the first node or undefined.
+   * @param {Node<Type> | undefined} [node] - any Node element provided by the List instance
+   * @returns {Node<Type> | undefined} value - the Node that comes before provided node or undefined if provided node is the first node or undefined.
    * @example
    * const list = List.from(['A', 'B', 'C'])
    * const node = list.lastNode()
@@ -161,14 +163,14 @@ export class List {
    * console.log(prevNode.value) // prints 'B'
    */
   previousNode (node) {
-    return (node && node.prev !== this.head) ? node.prev : undefined
+    return (node && node.prev !== this.head) ? (node.prev ?? undefined) : undefined
   }
 
   /**
    * Provides the node that comes after the provided node.
    *
-   * @param {Node<Type>} node - any Node element provided by the List instance
-   * @returns {Node<Type>} value - the Node that follows provided node or undefined if provided node is the last node or undefined.
+   * @param {Node<Type> | undefined} [node] - any Node element provided by the List instance
+   * @returns {Node<Type> | undefined} value - the Node that follows provided node or undefined if provided node is the last node or undefined.
    * @example
    * const list = List.from(['A', 'B', 'C'])
    * const node = list.firstNode()
@@ -176,7 +178,7 @@ export class List {
    * console.log(nextNode.value) // prints 'B'
    */
   nextNode (node) {
-    return (node && node.next !== this.tail) ? node.next : undefined
+    return (node && node.next !== this.tail) ? (node.next ?? undefined) : undefined
   }
 
   /**
@@ -195,7 +197,7 @@ export class List {
     const nextNode = prevNode.next
     const newNode = new Node(prevNode, nextNode, value)
     prevNode.next = newNode
-    nextNode.prev = newNode
+    if (nextNode) nextNode.prev = newNode
     ++this.length
     return newNode
   }
@@ -215,7 +217,7 @@ export class List {
   insertBefore (nextNode, value) {
     const prevNode = nextNode.prev
     const newNode = new Node(prevNode, nextNode, value)
-    prevNode.next = newNode
+    if (prevNode) prevNode.next = newNode
     nextNode.prev = newNode
     ++this.length
     return newNode
@@ -236,8 +238,8 @@ export class List {
   remove (node) {
     const prevNode = node.prev
     const nextNode = node.next
-    prevNode.next = nextNode
-    nextNode.prev = prevNode
+    if (prevNode) prevNode.next = nextNode
+    if (nextNode) nextNode.prev = prevNode
     --this.length
     node.release()
   }
@@ -260,7 +262,7 @@ export class List {
   /**
    * Remove the last value in the list.
    *
-   * @returns {Type} - the value of the removed node, or undefined if the list was empty
+   * @returns {Type | undefined} - the value of the removed node, or undefined if the list was empty
    * @example
    * const list = new List(['A', 'B', 'C'])
    * const value = list.pop()
@@ -268,7 +270,7 @@ export class List {
    * console.log(value) // prints 'C'
    */
   pop () {
-    if (this.length > 0) {
+    if (this.length > 0 && this.tail.prev) {
       const result = this.tail.prev.value
       this.remove(this.tail.prev)
       return result
@@ -280,8 +282,8 @@ export class List {
    * Find the first value in the list where callback(value) returns truthy.
    *
    * @param {FindFunction<Type>} callback called for each value in the list until returns truthy
-   * @param {object} [thisArg] value to use as `this` when calling callback, defaults to null
-   * @returns {Node<Type>} the node that contains the value. The value property will provide the value.
+   * @param {object | null} [thisArg] value to use as `this` when calling callback, defaults to null
+   * @returns {Node<Type> | undefined} the node that contains the value. The value property will provide the value.
    * Returns undefined if there was no value where callback returned truthy.
    * @example
    * const list = new List(['A', 'B', 'C', 'D'])
@@ -300,7 +302,7 @@ export class List {
    * Remove first node from list, and return the value. When combined with
    * `push`, this enables `List` to work like a FIFO queue.
    *
-   * @returns {Type} the value of the first node before the call to `shift`,
+   * @returns {Type | undefined} the value of the first node before the call to `shift`,
    * or undefined if the list is empty.
    * @example
    * const list = List.from(['A', 'B', 'C'])
@@ -311,6 +313,7 @@ export class List {
   shift () {
     if (this.length === 0) return undefined
     const node = this.head.next
+    if (!node) return undefined
     const value = node.value
     this.remove(node)
     return value
@@ -328,7 +331,7 @@ export class List {
    * console.log(node.value) // prints 'A'
    */
   unshift (value) {
-    const firstNode = (this.length === 0) ? this.tail : this.head.next
+    const firstNode = (this.length === 0) ? this.tail : (this.head.next ?? this.tail)
     return this.insertBefore(firstNode, value)
   }
 
@@ -377,7 +380,7 @@ export class List {
   * nodes (first = undefined, last = undefined) {
     let current = first || this.head.next
     const tail = last || this.tail
-    while (current !== tail) {
+    while (current && current !== tail) {
       yield current
       current = current.next
     }
@@ -392,7 +395,7 @@ export class List {
    */
   * nodesReversed () {
     let current = this.tail.prev
-    while (current !== this.head) {
+    while (current && current !== this.head) {
       yield current
       current = current.prev
     }
@@ -428,6 +431,7 @@ export class List {
  * @template T
  * @callback FindFunction
  * @param {T} value - candidate list value
+ * @param {List<T>} [list] - the list instance
  * @returns {any} - truthy if value is what you're looking for
  * @example
  * const list = List.from(['a', 'b'])
