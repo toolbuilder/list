@@ -29,7 +29,8 @@
   "main": "./src/list.js",
   "types": "./src/list.d.ts",
   "files": [
-    "src"
+    "src",
+    "llms.txt"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

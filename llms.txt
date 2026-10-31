@@ -1,0 +1,188 @@
+# @toolbuilder/list
+
+> Small, mutable, double-linked, iterable list for JavaScript and TypeScript with support for value- and Node-based operations.
+
+## Overview
+
+`@toolbuilder/list` provides a doubly linked list data structure designed for JavaScript and TypeScript. It uses internal sentinel head and tail nodes to ensure fast, branchless $O(1)$ operations for insertions and removals anywhere in the list.
+
+### Package Metadata
+- **Package Name**: `@toolbuilder/list`
+- **Module Type**: Pure ESM (`"type": "module"`)
+- **TypeScript**: Included (`src/list.d.ts`), supports generic typing `List<Type>` and `Node<Type>`
+- **Dependencies**: Zero runtime dependencies
+- **Entry Point**: `./src/list.js`
+
+### Key Characteristics & Invariants
+- **$O(1)$ Constant-Time Operations**: `push`, `pop`, `shift`, `unshift`, `insertAfter`, `insertBefore`, and `remove` all execute in $O(1)$ time.
+- **Dual API (Values vs. Nodes)**: Methods like `push()`, `pop()`, `shift()`, `unshift()`, `first()`, and `last()` operate on raw values. Methods like `insertAfter()`, `insertBefore()`, `remove()`, and `includes()` operate on `Node<Type>` references.
+- **Safe In-Place Mutation During Iteration**: Calling `list.remove(node)` while iterating using `for (const node of list.nodes())` or `for (const node of list.nodesReversed())` is safe and will not skip elements or throw errors.
+- **Node Ownership**: Each `Node` belongs strictly to the `List` instance that created it. Passing a node from one list into another list's methods violates preconditions.
+- **Node Lifecycle**: Calling `list.remove(node)` detaches the node, sets `node.value = null`, and resets internal pointers. Subsequent checks to `node.inList()` return `false`. Removed nodes cannot be re-inserted.
+
+---
+
+## Installation & Import
+
+```bash
+npm install @toolbuilder/list
+# or
+pnpm add @toolbuilder/list
+```
+
+```javascript
+import { List, Node } from '@toolbuilder/list'
+```
+
+---
+
+## API Reference
+
+### `List<Type>` Class
+
+#### Constructors & Static Factories
+- `new List<Type>(iterable?: Iterable<Type> | null)`
+  Constructs a new `List`. If an iterable is supplied, its values are appended to the list in order.
+- `List.from<Type>(iterable?: Iterable<Type> | null): List<Type>`
+  Creates a new `List` populated from an iterable, or an empty list if omitted/null.
+- `List.of<Type>(...values: Type[]): List<Type>`
+  Creates a new `List` containing the provided argument values.
+
+#### Properties
+- `list.length: number`
+  The number of elements currently stored in the list.
+
+#### Value Accessors
+- `list.first(): Type | undefined`
+  Returns the value of the first node, or `undefined` if the list is empty.
+- `list.last(): Type | undefined`
+  Returns the value of the last node, or `undefined` if the list is empty.
+
+#### Node Accessors
+- `list.firstNode(): Node<Type> | undefined`
+  Returns the first `Node` in the list, or `undefined` if the list is empty.
+- `list.lastNode(): Node<Type> | undefined`
+  Returns the last `Node` in the list, or `undefined` if the list is empty.
+- `list.previousNode(node?: Node<Type>): Node<Type> | undefined`
+  Returns the `Node` preceding `node`, or `undefined` if `node` is the first node or `undefined`.
+  *Precondition*: `node == null || this.includes(node)`.
+- `list.nextNode(node?: Node<Type>): Node<Type> | undefined`
+  Returns the `Node` following `node`, or `undefined` if `node` is the last node or `undefined`.
+  *Precondition*: `node == null || this.includes(node)`.
+
+#### Mutation Methods ($O(1)$)
+- `list.push(value: Type): Node<Type>`
+  Appends `value` to the end of the list. Returns the newly created `Node`. Time: $O(1)$.
+- `list.pop(): Type | undefined`
+  Removes and returns the last value in the list, or `undefined` if the list is empty. Time: $O(1)$.
+- `list.unshift(value: Type): Node<Type>`
+  Prepends `value` to the beginning of the list. Returns the newly created `Node`. Time: $O(1)$.
+- `list.shift(): Type | undefined`
+  Removes and returns the first value in the list, or `undefined` if the list is empty. Time: $O(1)$.
+- `list.insertAfter(prevNode: Node<Type>, value: Type): Node<Type>`
+  Inserts `value` immediately after `prevNode`. Returns the newly created `Node`. Time: $O(1)$.
+  *Precondition*: `this.includes(prevNode)`.
+- `list.insertBefore(nextNode: Node<Type>, value: Type): Node<Type>`
+  Inserts `value` immediately before `nextNode`. Returns the newly created `Node`. Time: $O(1)$.
+  *Precondition*: `this.includes(nextNode)`.
+- `list.remove(node: Node<Type>): void`
+  Removes `node` from the list and releases it (`node.inList()` becomes `false`). Time: $O(1)$.
+  *Precondition*: `this.includes(node)`.
+
+#### Search & Membership
+- `list.find(callback: (value: Type, list: List<Type>) => any, thisArg?: any): Node<Type> | undefined`
+  Iterates through the list and returns the first `Node` where `callback(value, this)` returns truthy. Returns `undefined` if no match is found. Time: $O(n)$.
+- `list.includes(node?: Node<Type>): boolean`
+  Returns `true` if `node` is an active element in this list, `false` otherwise. Time: $O(n)$.
+
+#### Slicing & Copying
+- `list.slice(firstNode?: Node<Type>, lastNode?: Node<Type>): List<Type>`
+  Returns a shallow copy of the list or a sub-range from `firstNode` (inclusive) up to `lastNode` (exclusive). The returned `List` contains new `Node` instances; nodes from the slice cannot be used with the original list.
+  *Preconditions*:
+  - `firstNode == null || this.includes(firstNode)`
+  - `lastNode == null || this.includes(lastNode)`
+  - If both `firstNode` and `lastNode` are provided, `lastNode` must follow or equal `firstNode`.
+
+#### Iteration
+- `list[Symbol.iterator](firstNode?: Node<Type>, lastNode?: Node<Type>): IterableIterator<Type>`
+  Default iterator producing the *values* of the list from `firstNode` up to `lastNode`. Supports `for (const value of list)` and spread `[...list]`.
+- `list.nodes(firstNode?: Node<Type>, lastNode?: Node<Type>): IterableIterator<Node<Type>>`
+  Generator yielding each `Node` from `firstNode` up to `lastNode`. Nodes can be safely removed with `list.remove(node)` during iteration.
+- `list.nodesReversed(): IterableIterator<Node<Type>>`
+  Generator yielding each `Node` in reverse order from tail to head. Nodes can be safely removed with `list.remove(node)` during iteration.
+
+---
+
+### `Node<Type>` Class
+
+Represents an internal node containing a value and links to neighbors.
+
+#### Properties
+- `node.value: Type`
+  The value stored in this node. Set to `null` after `list.remove(node)`.
+
+#### Methods
+- `node.inList(): boolean`
+  Returns `true` if the node is currently attached to a `List`, and `false` after it has been removed.
+
+---
+
+### Types & Signatures
+
+```typescript
+type FindFunction<Type> = (value: Type, list?: List<Type>) => any
+```
+
+---
+
+## Common Patterns & Recipes
+
+### 1. FIFO Queue ($O(1)$ Enqueue & Dequeue)
+```javascript
+import { List } from '@toolbuilder/list'
+
+const queue = new List()
+queue.push('task1') // enqueue at end
+queue.push('task2')
+const nextTask = queue.shift() // dequeue from front: 'task1'
+```
+
+### 2. LIFO Stack ($O(1)$ Push & Pop)
+```javascript
+const stack = new List()
+stack.push('first')
+stack.push('second')
+const item = stack.pop() // 'second'
+```
+
+### 3. Safe In-Place Removal During Iteration
+```javascript
+const numbers = List.of(1, 2, 3, 4, 5, 6)
+
+// Remove all even numbers in place without index shifts or skipped elements
+for (const node of numbers.nodes()) {
+  if (node.value % 2 === 0) {
+    numbers.remove(node)
+  }
+}
+console.log([...numbers]) // [1, 3, 5]
+```
+
+### 4. Search and Insert in Middle ($O(1)$ after find)
+```javascript
+const list = List.of('A', 'B', 'D')
+const nodeB = list.find(val => val === 'B')
+if (nodeB) {
+  list.insertAfter(nodeB, 'C')
+}
+console.log([...list]) // ['A', 'B', 'C', 'D']
+```
+
+### 5. Reverse Iteration
+```javascript
+const list = List.of('A', 'B', 'C')
+for (const node of list.nodesReversed()) {
+  console.log(node.value) // logs 'C', 'B', 'A'
+}
+```
+
