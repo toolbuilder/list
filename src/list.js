@@ -2,7 +2,8 @@
  * The Node object is used by insertBefore and insertAfter to specify where to insert a new value.
  * Other methods return Nodes to support using those two methods. Nodes are only valid for the List that created them.
  *
- * The Node object has a `value` property, which provides the value associated with that node.
+ * The Node object has a `value` property, which provides the value associated with that node,
+ * and an `inList` method that indicates whether the node is currently in a list.
  * Other properties and methods of the Node object are subject to change, and are not considered part of the public API.
  *
  * @template Type
@@ -12,24 +13,51 @@
  * console.log([...list]) // prints ['A', 'B', 'C']
  * const node = list.firstNode()
  * console.log(node.value) // prints 'A'
+ * console.log(node.inList()) // prints true
  */
 export class Node {
   /**
    * Constructor.
    *
+   * @package
    * @param {Node<Type> | null} prev
    * @param {Node<Type> | null} next
-   * @param {Type} value only this property is part of the public API
+   * @param {Type} value
    */
   constructor (prev, next, value) {
-    /** @type {Node<Type> | null} */
+    /**
+     * @package
+     * @internal
+     * @type {Node<Type> | null} */
     this.prev = prev
-    /** @type {Node<Type> | null} */
+    /**
+     * @package
+     * @internal
+     * @type {Node<Type> | null} */
     this.next = next
     /** @type {Type} */
     this.value = value
   }
 
+  /**
+   * Determines if the node is currently contained in a list.
+   *
+   * @returns {boolean} - true if the node is in a list, false otherwise
+   * @example
+   * const list = List.of('A', 'B')
+   * const node = list.firstNode()
+   * console.log(node.inList()) // prints true
+   * list.remove(node)
+   * console.log(node.inList()) // prints false
+   */
+  inList () {
+    return this.prev != null && this.next != null
+  }
+
+  /**
+   * @package
+   * @internal
+   */
   release () {
     this.prev = null
     this.next = null

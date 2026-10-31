@@ -95,14 +95,12 @@ The JsDoc comments use Typescript types so the Typescript compiler can generate 
 The Node object is used by insertBefore and insertAfter to specify where to insert a new value.
 Other methods return Nodes to support using those two methods. Nodes are only valid for the List that created them.
 
-The Node object has a `value` property, which provides the value associated with that node.
+The Node object has a `value` property, which provides the value associated with that node, and an `inList` method that indicates whether the node is currently in a list.
 Other properties and methods of the Node object are subject to change, and are not considered part of the public API.
 
 Parameters:
 
-* `prev` **[Node][1]\<Type>** 
-* `next` **[Node][1]\<Type>** 
-* `value` **Type** only this property is part of the public API
+* `value` **Type** 
 
 
 
@@ -112,7 +110,24 @@ list.insertAfter(list.firstNode(), 'B')
 console.log([...list]) // prints ['A', 'B', 'C']
 const node = list.firstNode()
 console.log(node.value) // prints 'A'
+console.log(node.inList()) // prints true
 ```
+
+#### inList
+
+Determines if the node is currently contained in a list.
+
+
+
+```javascript
+const list = List.of('A', 'B')
+const node = list.firstNode()
+console.log(node.inList()) // prints true
+list.remove(node)
+console.log(node.inList()) // prints false
+```
+
+Returns **[boolean][7]** true if the node is within a list, false otherwise
 
 ### List
 

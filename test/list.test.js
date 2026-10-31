@@ -207,6 +207,97 @@ test('includes', () => {
   assert.equal(list.includes(insertedBefore), true, 'includes returns true for insertBefore node')
 })
 
+test('Node inList', () => {
+  // Standalone nodes
+  const standalone = new Node(null, null, 'standalone')
+  assert.equal(standalone.inList(), false, 'standalone node with null prev and next returns false')
+
+  const dummyNeighbor = new Node(null, null, 'neighbor')
+  const partialPrev = new Node(dummyNeighbor, null, 'partialPrev')
+  assert.equal(partialPrev.inList(), false, 'node with prev but null next returns false')
+
+  const partialNext = new Node(null, dummyNeighbor, 'partialNext')
+  assert.equal(partialNext.inList(), false, 'node with next but null prev returns false')
+
+  // Sentinel nodes of an empty list
+  const emptyList = new List()
+  const internalEmpty = /** @type {any} */ (emptyList)
+  assert.equal(internalEmpty.head.inList(), false, 'head sentinel of empty list returns false')
+  assert.equal(internalEmpty.tail.inList(), false, 'tail sentinel of empty list returns false')
+
+  // Nodes in a list
+  const list = List.of('A', 'B', 'C')
+  const internalList = /** @type {any} */ (list)
+  assert.equal(internalList.head.inList(), false, 'head sentinel of non-empty list returns false')
+  assert.equal(internalList.tail.inList(), false, 'tail sentinel of non-empty list returns false')
+
+  const first = list.firstNode()
+  assert.ok(first != null)
+  assert.equal(first.inList(), true, 'first node in list returns true')
+
+  const middle = list.nextNode(first)
+  assert.ok(middle != null)
+  assert.equal(middle.inList(), true, 'middle node in list returns true')
+
+  const last = list.lastNode()
+  assert.ok(last != null)
+  assert.equal(last.inList(), true, 'last node in list returns true')
+
+  // Newly added nodes
+  const pushed = list.push('D')
+  assert.equal(pushed.inList(), true, 'pushed node returns true')
+
+  const unshifted = list.unshift('Start')
+  assert.equal(unshifted.inList(), true, 'unshifted node returns true')
+
+  const insertedAfter = list.insertAfter(unshifted, 'Between')
+  assert.equal(insertedAfter.inList(), true, 'insertedAfter node returns true')
+
+  const insertedBefore = list.insertBefore(pushed, 'BeforeEnd')
+  assert.equal(insertedBefore.inList(), true, 'insertBefore node returns true')
+
+  // Removal makes inList false
+  list.remove(insertedAfter)
+  assert.equal(insertedAfter.inList(), false, 'node removed via list.remove() returns false')
+
+  const poppedNode = list.lastNode()
+  assert.ok(poppedNode != null)
+  list.pop()
+  assert.equal(poppedNode.inList(), false, 'node removed via list.pop() returns false')
+
+  const shiftedNode = list.firstNode()
+  assert.ok(shiftedNode != null)
+  list.shift()
+  assert.equal(shiftedNode.inList(), false, 'node removed via list.shift() returns false')
+
+  // Explicit release makes inList false
+  const directReleaseNode = list.firstNode()
+  assert.ok(directReleaseNode != null)
+  assert.equal(directReleaseNode.inList(), true, 'node is in list before release()')
+  const internalNode = /** @type {any} */ (directReleaseNode)
+  internalNode.release()
+  assert.equal(directReleaseNode.inList(), false, 'node returns false after release()')
+
+  // Nodes during iteration
+  const iterList = List.of(1, 2, 3, 4)
+  for (const node of iterList.nodes()) {
+    assert.equal(node.inList(), true, `node ${node.value} in nodes() iterator returns true`)
+  }
+  for (const node of iterList.nodesReversed()) {
+    assert.equal(node.inList(), true, `node ${node.value} in nodesReversed() iterator returns true`)
+  }
+
+  // Removal during iteration updates inList
+  for (const node of iterList.nodes()) {
+    if (node.value === 2) {
+      iterList.remove(node)
+      assert.equal(node.inList(), false, 'node removed during iteration returns false immediately')
+    } else {
+      assert.equal(node.inList(), true, 'unremoved node during iteration returns true')
+    }
+  }
+})
+
 test('insert after', () => {
   let list = new List()
   assert.throws(() => /** @type {any} */ (list).insertAfter(undefined), /.*/, 'insertAfter throws when after node is undefined')
