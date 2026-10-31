@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## v2.1.0
+
+[compare changes](https://github.com/toolbuilder/list/compare/v2.0.0...v2.1.0)
+
+### 🚀 Enhancements
+
+- Nodes, nodesReversed, and [Symbol.iterator] support list modification during iteration ([9f48746](https://github.com/toolbuilder/list/commit/9f48746))
+- Added includes(node) method ([07c0d17](https://github.com/toolbuilder/list/commit/07c0d17))
+- Add inList method to Node class to indicate if Node is attached to a list or not ([bc22a50](https://github.com/toolbuilder/list/commit/bc22a50))
+- Add values method to List for iterating values ([2b73f7f](https://github.com/toolbuilder/list/commit/2b73f7f))
+
+### 🩹 Fixes
+
+- Default parameter in find changed from thisArg = null to thisArg = undefined to conform to conventions ([1914dfa](https://github.com/toolbuilder/list/commit/1914dfa))
+
+### 💅 Refactors
+
+- Removed redundant checks in first, last, and unshift ([80a9734](https://github.com/toolbuilder/list/commit/80a9734))
+
+### 📖 Documentation
+
+- Declare method preconditions and update documentation examples ([9d90382](https://github.com/toolbuilder/list/commit/9d90382))
+- Reformat API documentation and add llms.txt ([4a05879](https://github.com/toolbuilder/list/commit/4a05879))
+- Improve overview, add examples, and simplify contributing ([f813ffd](https://github.com/toolbuilder/list/commit/f813ffd))
+
+### ❤️ Contributors
+
+- Toolbuilder <k_d_hudson@yahoo.com>
+
 ## v2.0.0
 
 [compare changes](https://github.com/toolbuilder/list/compare/v1.2.4...v2.0.0)
