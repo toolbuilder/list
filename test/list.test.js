@@ -113,6 +113,37 @@ test('find', () => {
   assert.equal(foundD.value, 'D', 'find locates node at end of list')
 
   assert.equal(list.find((v) => v === 'Z'), undefined, 'find returns undefined when item not present')
+
+  // thisArg behavior
+  let capturedThis
+  let capturedList
+  list.find(/** @this {any} */ function (v, l) {
+    capturedThis = this
+    capturedList = l
+    return true
+  })
+  assert.equal(capturedThis, undefined, 'callback this is undefined when thisArg is omitted')
+  assert.equal(capturedList, list, 'callback receives list as second parameter')
+
+  list.find(/** @this {any} */ function () {
+    capturedThis = this
+    return true
+  }, undefined)
+  assert.equal(capturedThis, undefined, 'callback this is undefined when thisArg is undefined')
+
+  const context = { match: 'B' }
+  const foundContext = list.find(/** @this {any} */ function (v) {
+    capturedThis = this
+    return v === this.match
+  }, context)
+  assert.equal(capturedThis, context, 'callback this is the provided thisArg object')
+  assert.equal(foundContext?.value, 'B', 'find with context locates the matching node')
+
+  list.find(/** @this {any} */ function () {
+    capturedThis = this
+    return true
+  }, null)
+  assert.equal(capturedThis, null, 'callback this is null when thisArg is null')
 })
 
 test('includes', () => {

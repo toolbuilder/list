@@ -310,7 +310,7 @@ export class List {
    * Find the first value in the list where callback(value) returns truthy.
    *
    * @param {FindFunction<Type>} callback called for each value in the list until returns truthy
-   * @param {object | null} [thisArg] value to use as `this` when calling callback, defaults to null
+   * @param {object | null} [thisArg] value to use as `this` when calling callback, defaults to undefined
    * @returns {Node<Type> | undefined} the node that contains the value. The value property will provide the value.
    * Returns undefined if there was no value where callback returned truthy.
    * @example
@@ -318,7 +318,7 @@ export class List {
    * const node = list.find(value => value === 'C')
    * console.log(node.value) // prints 'C'
    */
-  find (callback, thisArg = null) {
+  find (callback, thisArg = undefined) {
     for (const node of this.nodes()) {
       const found = callback.call(thisArg, node.value, this)
       if (found) return node

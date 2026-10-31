@@ -335,7 +335,7 @@ Find the first value in the list where callback(value) returns truthy.
 Parameters:
 
 * `callback` **[FindFunction][3]\<Type>** called for each value in the list until returns truthy
-* `thisArg` **[object][4]?** value to use as `this` when calling callback, defaults to null (optional, default `null`)
+* `thisArg` **[object][4]?** value to use as `this` when calling callback, defaults to undefined (optional, default `undefined`)
 
 
 
