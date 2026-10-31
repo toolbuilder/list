@@ -63,7 +63,7 @@ for (const node of numbers.nodes()) {
 console.log([...numbers]) // prints [1, 3]
 ```
 
-Some methods work with `Node` objects to change the structure of the list. For convenience, other methods work with list values directly. For example, `List.first()` returns the value of the first element, and `List.firstNode()` returns the first `Node`. `Nodes` are required for operations such as `List.insertBefore(node, value)` and `List.remove(node)`.
+Some methods work with `Node` objects to change the structure of the list. For convenience, other methods work with list values directly. For example, `List.first()` returns the value of the first element, and `List.firstNode()` returns the first `Node`. `Nodes` are required for operations such as `List.insertBefore(node, value)`, `List.remove(node)`, and `List.includes(node)`.
 
 These methods use values, not Nodes:
 
@@ -333,6 +333,26 @@ console.log(node.value) // prints 'C'
 Returns **[Node][1]\<Type>** the node that contains the value. The value property will provide the value.
 Returns undefined if there was no value where callback returned truthy.
 
+#### includes
+
+Determines if a node is within the list.
+
+Parameters:
+
+* `node` **[Node][1]\<Type>?** candidate Node to check
+
+
+
+```javascript
+const list = List.from(['A', 'B', 'C'])
+const node = list.firstNode()
+console.log(list.includes(node)) // prints true
+list.remove(node)
+console.log(list.includes(node)) // prints false
+```
+
+Returns **[boolean][7]** true if the node is within the list, false otherwise
+
 #### shift
 
 Remove first node from list, and return the value. When combined with
@@ -535,6 +555,8 @@ Returns **[IterableIterator](https://developer.mozilla.org/en-US/docs/Web/JavaSc
 [5]: #list
 
 [6]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Statements/function
+
+[7]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Boolean
 <!-- /include -->
 
 ## Releases

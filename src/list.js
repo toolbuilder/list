@@ -299,6 +299,25 @@ export class List {
   }
 
   /**
+   * Determines if a node is within the list.
+   *
+   * @param {Node<Type> | undefined} [node] - candidate Node to check
+   * @returns {boolean} - true if the node is within the list, false otherwise
+   * @example
+   * const list = List.from(['A', 'B', 'C'])
+   * const node = list.firstNode()
+   * console.log(list.includes(node)) // prints true
+   * list.remove(node)
+   * console.log(list.includes(node)) // prints false
+   */
+  includes (node) {
+    if (this.length <= 0 || !node || node === this.head || node === this.tail) return false
+    for (const n of this.nodes()) {
+      if (n === node) return true
+    }
+    return false
+  }
+  /**
    * Remove first node from list, and return the value. When combined with
    * `push`, this enables `List` to work like a FIFO queue.
    *

@@ -115,6 +115,98 @@ test('find', () => {
   assert.equal(list.find((v) => v === 'Z'), undefined, 'find returns undefined when item not present')
 })
 
+test('includes', () => {
+  const emptyList = new List()
+  const internalEmpty = /** @type {any} */ (emptyList)
+  assert.equal(emptyList.includes(), false, 'includes returns false for empty list without arguments')
+  assert.equal(emptyList.includes(undefined), false, 'includes returns false for empty list with undefined')
+  assert.equal(emptyList.includes(/** @type {any} */ (null)), false, 'includes returns false for empty list with null')
+  assert.equal(emptyList.includes(internalEmpty.head), false, 'includes returns false for internal head sentinel on empty list')
+  assert.equal(emptyList.includes(internalEmpty.tail), false, 'includes returns false for internal tail sentinel on empty list')
+  assert.equal(emptyList.includes(/** @type {any} */ ('A')), false, 'includes returns false for non-Node primitive value on empty list')
+
+  // Single element list (odd length: 1)
+  const singleList = List.of('A')
+  const singleNode = singleList.firstNode()
+  assert.equal(singleList.includes(singleNode), true, 'includes returns true for single node in list')
+  assert.equal(singleList.includes(new Node(null, null, 'A')), false, 'includes returns false for foreign node with same value')
+
+  // Two elements list (even length: 2)
+  const twoList = List.of('A', 'B')
+  const twoFirst = twoList.firstNode()
+  const twoLast = twoList.lastNode()
+  assert.equal(twoList.includes(twoFirst), true, 'includes returns true for first node of two-element list')
+  assert.equal(twoList.includes(twoLast), true, 'includes returns true for last node of two-element list')
+  assert.equal(twoList.includes(singleNode), false, 'includes returns false for node from another list')
+
+  // Three elements list (odd length: 3)
+  const threeList = List.of('A', 'B', 'C')
+  const threeFirst = threeList.firstNode()
+  const threeMiddle = threeList.nextNode(threeFirst)
+  const threeLast = threeList.lastNode()
+  assert.equal(threeList.includes(threeFirst), true, 'includes returns true for first node of three-element list')
+  assert.equal(threeList.includes(threeMiddle), true, 'includes returns true for middle node of three-element list')
+  assert.equal(threeList.includes(threeLast), true, 'includes returns true for last node of three-element list')
+  assert.equal(threeList.includes(twoFirst), false, 'includes returns false for node from two-element list')
+
+  // Four elements list (even length: 4)
+  const fourList = List.of('A', 'B', 'C', 'D')
+  const fourNodes = [...fourList.nodes()]
+  for (let i = 0; i < fourNodes.length; i++) {
+    assert.equal(fourList.includes(fourNodes[i]), true, `includes returns true for node at index ${i} in 4-element list`)
+  }
+
+  // Larger list (odd length: 7)
+  const sevenList = List.from([1, 2, 3, 4, 5, 6, 7])
+  const sevenNodes = [...sevenList.nodes()]
+  for (let i = 0; i < sevenNodes.length; i++) {
+    assert.equal(sevenList.includes(sevenNodes[i]), true, `includes returns true for node ${i} in 7-element list`)
+  }
+
+  // Distinct lists with identical elements
+  const listA = List.of('X', 'Y', 'Z')
+  const listB = List.of('X', 'Y', 'Z')
+  for (const node of listB.nodes()) {
+    assert.equal(listA.includes(node), false, 'includes returns false for nodes belonging to an equivalent but different list')
+  }
+
+  // Sentinels and non-node values on non-empty list
+  const internalList = /** @type {any} */ (fourList)
+  assert.equal(fourList.includes(internalList.head), false, 'includes returns false for internal head sentinel on non-empty list')
+  assert.equal(fourList.includes(internalList.tail), false, 'includes returns false for internal tail sentinel on non-empty list')
+  assert.equal(fourList.includes(/** @type {any} */ ('B')), false, 'includes returns false for value instead of Node')
+  assert.equal(fourList.includes(/** @type {any} */ ({})), false, 'includes returns false for plain object')
+  assert.equal(fourList.includes(/** @type {any} */ ({ value: 'B', prev: null, next: null })), false, 'includes returns false for mock node object')
+
+  // Removal makes includes false
+  const list = List.of('A', 'B', 'C', 'D', 'E')
+  const nodeB = list.find((v) => v === 'B')
+  assert.equal(list.includes(nodeB), true, 'node is included before removal')
+  list.remove(/** @type {any} */ (nodeB))
+  assert.equal(list.includes(nodeB), false, 'node is not included after remove()')
+
+  const poppedNode = list.lastNode()
+  list.pop()
+  assert.equal(list.includes(poppedNode), false, 'node is not included after pop()')
+
+  const shiftedNode = list.firstNode()
+  list.shift()
+  assert.equal(list.includes(shiftedNode), false, 'node is not included after shift()')
+
+  // Additions make includes true
+  const pushed = list.push('F')
+  assert.equal(list.includes(pushed), true, 'includes returns true for pushed node')
+
+  const unshifted = list.unshift('Start')
+  assert.equal(list.includes(unshifted), true, 'includes returns true for unshifted node')
+
+  const insertedAfter = list.insertAfter(unshifted, 'Between')
+  assert.equal(list.includes(insertedAfter), true, 'includes returns true for insertAfter node')
+
+  const insertedBefore = list.insertBefore(pushed, 'BeforeEnd')
+  assert.equal(list.includes(insertedBefore), true, 'includes returns true for insertBefore node')
+})
+
 test('insert after', () => {
   let list = new List()
   assert.throws(() => /** @type {any} */ (list).insertAfter(undefined), /.*/, 'insertAfter throws when after node is undefined')
