@@ -28,8 +28,8 @@ console.log(list.length) // prints 3
 list.push('E') // add 'E' to the end of the list
 console.log(list.first()) // prints 'A'
 const node = list.find(value => value === 'B')
-list.insertAfter(node, 'C') // list is ['A', 'B', 'C', 'D', 'E'] now
-console.log(list.last()) // prints 'B'
+if (node) list.insertAfter(node, 'C') // list is ['A', 'B', 'C', 'D', 'E'] now
+console.log(list.last()) // prints 'E'
 for (const value of list) {
   // do something here
 }
@@ -53,6 +53,11 @@ There are three methods for iterating over the contents of a list:
 * [nodesReversed](#nodesreversed) - iterator provides Nodes of the list in reverse
 
 ```javascript
+// reverse a list
+const list = new List(['a', 'b'])
+const reversed = List.from(list.nodesReversed().map(n => n.value))
+console.log([...reversed]) // prints ['b', 'a']
+
 // remove nodes during iteration
 const numbers = List.from([1, 2, 3, 4])
 for (const node of numbers.nodes()) {
@@ -106,11 +111,12 @@ Parameters:
 
 ```javascript
 const list = List.of('A', 'C')
-list.insertAfter(list.firstNode(), 'B')
+const firstNode = list.firstNode()
+if (firstNode) list.insertAfter(firstNode, 'B')
 console.log([...list]) // prints ['A', 'B', 'C']
 const node = list.firstNode()
-console.log(node.value) // prints 'A'
-console.log(node.inList()) // prints true
+console.log(node?.value) // prints 'A'
+console.log(node?.inList()) // prints true
 ```
 
 #### inList
@@ -154,7 +160,7 @@ const list = List.from(['a', 'b', 'c'])
 console.log(list.first()) // prints 'a'
 ```
 
-Returns **Type** first value in list
+Returns **Type** first value in the list
 
 #### last
 
@@ -201,6 +207,8 @@ Returns **[Node][1]\<Type>** last node in list
 
 Provides the node that comes before the provided node.
 
+Precondition: `node == null || this.includes(node)`.
+
 Parameters:
 
 * `node` **[Node][1]\<Type>** any Node element provided by the List instance
@@ -214,11 +222,13 @@ const prevNode = list.previousNode(node)
 console.log(prevNode.value) // prints 'B'
 ```
 
-Returns **[Node][1]\<Type>** value - the Node that comes before provided node or undefined if provided node is the first node or undefined.
+Returns **[Node][1]\<Type>** the Node that comes before provided node or undefined if provided node is the first node or undefined.
 
 #### nextNode
 
 Provides the node that comes after the provided node.
+
+Precondition: `node == null || this.includes(node)`.
 
 Parameters:
 
@@ -233,15 +243,17 @@ const nextNode = list.nextNode(node)
 console.log(nextNode.value) // prints 'B'
 ```
 
-Returns **[Node][1]\<Type>** value - the Node that follows provided node or undefined if provided node is the last node or undefined.
+Returns **[Node][1]\<Type>** the Node that follows provided node or undefined if provided node is the last node or undefined.
 
 #### insertAfter
 
 Insert value after a node.
 
+Precondition: `this.includes(prevNode)`.
+
 Parameters:
 
-* `prevNode` **[Node][1]\<Type>** node from this list to insert value behind
+* `prevNode` **[Node][1]\<Type>** node from this list to insert value after
 * `value` **Type** value to insert
 
 
@@ -249,7 +261,7 @@ Parameters:
 ```javascript
 const list = new List(['A', 'B', 'D'])
 const prevNode = list.find(value => value === 'B')
-list.insertAfter(prevNode, 'C')
+if (prevNode) list.insertAfter(prevNode, 'C')
 console.log([...list]) // prints ['A', 'B', 'C', 'D']
 ```
 
@@ -259,9 +271,11 @@ Returns **[Node][1]\<Type>** the newly created node
 
 Insert value before a node.
 
+Precondition: `this.includes(nextNode)`.
+
 Parameters:
 
-* `nextNode` **[Node][1]\<Type>** node from this list to insert value in front of
+* `nextNode` **[Node][1]\<Type>** node from this list to insert value before
 * `value` **Type** value to insert
 
 
@@ -269,7 +283,7 @@ Parameters:
 ```javascript
 const list = new List(['A', 'C', 'D'])
 const nextNode = list.find(value => value === 'C')
-list.insertBefore(nextNode, 'B')
+if (nextNode) list.insertBefore(nextNode, 'B')
 console.log([...list]) // prints ['A', 'B', 'C', 'D']
 ```
 
@@ -279,9 +293,11 @@ Returns **[Node][1]\<Type>** the newly created node
 
 Remove a node from the list.
 
+Precondition: `this.includes(node)`.
+
 Parameters:
 
-* `node` **[Node][1]\<Type>** the node to remove from the list. The node is no longer useable after this call,
+* `node` **[Node][1]\<Type>** the node to remove from the list. The node is no longer usable after this call,
   and no longer references the associated value.
 
 
@@ -289,8 +305,8 @@ Parameters:
 ```javascript
 const list = new List(['A', 'B', 'C', 'D'])
 const node = list.find(value => value === 'C')
-list.remove(node)
-// at this point the variable 'node' is no longer useable, node.value will return null.
+if (node) list.remove(node)
+// at this point the variable 'node' is no longer usable, and node.value is null.
 console.log([...list]) // prints ['A', 'B', 'D']
 ```
 
@@ -315,7 +331,7 @@ Returns **[Node][1]\<Type>** the newly created Node
 
 #### pop
 
-Remove the last value in the list.
+Remove the last value in the list, and return it.
 
 
 
@@ -334,15 +350,15 @@ Find the first value in the list where callback(value) returns truthy.
 
 Parameters:
 
-* `callback` **[FindFunction][3]\<Type>** called for each value in the list until returns truthy
-* `thisArg` **[object][4]?** value to use as `this` when calling callback, defaults to undefined (optional, default `undefined`)
+* `callback` **[FindFunction][3]\<Type>** called for each value in the list until it returns truthy
+* `thisArg` **any?** value to use as `this` when calling callback, defaults to undefined (optional, default `undefined`)
 
 
 
 ```javascript
 const list = new List(['A', 'B', 'C', 'D'])
 const node = list.find(value => value === 'C')
-console.log(node.value) // prints 'C'
+console.log(node?.value) // prints 'C'
 ```
 
 Returns **[Node][1]\<Type>** the node that contains the value. The value property will provide the value.
@@ -370,7 +386,7 @@ Returns **[boolean][7]** true if the node is within the list, false otherwise
 
 #### shift
 
-Remove first node from list, and return the value. When combined with
+Remove the first value in the list, and return it. When combined with
 `push`, this enables `List` to work like a FIFO queue.
 
 
@@ -411,6 +427,11 @@ the original list. The Nodes of the copy are different, and cannot be used with 
 original list. Modifying the list will not modify the parent list. However, modifying
 values will modify values in the parent list if they are not primitives.
 
+Preconditions:
+* `firstNode == null || this.includes(firstNode)`
+* `lastNode == null || this.includes(lastNode)`
+* If both `firstNode` and `lastNode` are provided, `lastNode` must follow or be equal to `firstNode`.
+
 Parameters:
 
 * `firstNode` **[Node][1]\<Type>?** copy starts with this node. If firstNode is undefined, the first value of the copy
@@ -438,11 +459,16 @@ the associated value.
 
 Nodes can be safely removed from the list during iteration.
 
+Preconditions:
+* `firstNode == null || this.includes(firstNode)`
+* `lastNode == null || this.includes(lastNode)`
+* If both `firstNode` and `lastNode` are provided, `lastNode` must follow or be equal to `firstNode`.
+
 Parameters:
 
-* `firstNode` **[Node][1]\<Type>?** iteration starts with this node. If first is undefined, the first node returned
+* `firstNode` **[Node][1]\<Type>?** iteration starts with this node. If firstNode is undefined, the first node returned
   is list.firstNode(). (optional, default `undefined`)
-* `lastNode` **[Node][1]\<Type>?** last node returned is list.previousNode(last). If last is undefined, the last
+* `lastNode` **[Node][1]\<Type>?** last node returned is list.previousNode(lastNode). If lastNode is undefined, the last
   node returned is list.lastNode() (optional, default `undefined`)
 
 
@@ -476,6 +502,11 @@ for (const node of list.nodesReversed()) {
   }
 }
 console.log([...list]) // prints [1, 3]
+
+// reverse a list
+const letters = new List(['a', 'b'])
+const reversed = List.from(letters.nodesReversed().map(n => n.value))
+console.log([...reversed]) // prints ['b', 'a']
 ```
 
 Returns **[IterableIterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator)<[Node][1]\<Type>>** 
@@ -486,7 +517,7 @@ Static constructor.
 
 Parameters:
 
-* `iterable` **[Iterable](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols#The_iterable_protocol)\<U>?** build list from iterable, may be null (optional, default `null`)
+* `iterable` **[Iterable](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols#The_iterable_protocol)\<Type>?** build list from iterable, may be null (optional, default `null`)
 
 
 
@@ -495,7 +526,7 @@ const list = List.from(['A', 'B'])
 console.log([...list]) // prints ['A', 'B']
 ```
 
-Returns **[List][5]\<U>** 
+Returns **[List][5]\<Type>** 
 
 #### of
 
@@ -503,7 +534,7 @@ Static constructor from parameter values.
 
 Parameters:
 
-* `values` **...V** each value becomes an element of the list in the order provided
+* `values` **...Type** each value becomes an element of the list in the order provided
 
 
 
@@ -512,32 +543,16 @@ const list = List.of(1, 2, 'B')
 console.log([...list]) // prints [1, 2, 'B']
 ```
 
-Returns **[List][5]\<V>** 
+Returns **[List][5]\<Type>** 
 
-### FindFunction
-
-Callback function for find. Returns truthy when value is found.
-
-Type: [Function][6]
-
-Parameters:
-
-* `value` **T** candidate list value
-
-
-
-```javascript
-const list = List.from(['a', 'b'])
-const findFunction = (value) => value === 'b'
-const node = list.find(findFunction)
-console.log(node.value) // prints 'b'
-```
-
-Returns **any** truthy if value is what you're looking for
-
-### Symbol.iterator
+#### Symbol.iterator
 
 Iterable protocol over the *values* in the list.
+
+Preconditions:
+* `firstNode == null || this.includes(firstNode)`
+* `lastNode == null || this.includes(lastNode)`
+* If both `firstNode` and `lastNode` are provided, `lastNode` must follow or be equal to `firstNode`.
 
 Parameters:
 
@@ -558,6 +573,28 @@ console.log(array) // prints [1, 2, 3, 4]
 ```
 
 Returns **[IterableIterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator)\<Type>** 
+
+### FindFunction
+
+Callback function for find. Returns truthy when value is found.
+
+Type: [Function][6]
+
+Parameters:
+
+* `value` **Type** candidate list value
+* `list` **[List][5]\<Type>?** the list instance
+
+
+
+```javascript
+const list = List.from(['a', 'b'])
+const findFunction = (value) => value === 'b'
+const node = list.find(findFunction)
+console.log(node?.value) // prints 'b'
+```
+
+Returns **any** truthy if value is what you're looking for 
 
 [1]: #node
 

@@ -144,6 +144,18 @@ test('find', () => {
     return true
   }, null)
   assert.equal(capturedThis, null, 'callback this is null when thisArg is null')
+
+  list.find(/** @this {any} */ function () {
+    capturedThis = this
+    return true
+  }, 'primitiveContext')
+  assert.equal(capturedThis, 'primitiveContext', 'callback this is primitive string when provided')
+
+  list.find(/** @this {any} */ function () {
+    capturedThis = this
+    return true
+  }, 42)
+  assert.equal(capturedThis, 42, 'callback this is primitive number when provided')
 })
 
 test('includes', () => {
@@ -579,6 +591,10 @@ test('nodesReversed', () => {
     actual.push(node.value)
   }
   assert.deepEqual(actual, ['A', 'B', 'C'], 'nodesReversed provided all nodes of list in reverse order')
+
+  const letters = new List(['a', 'b'])
+  const reversed = List.from(/** @type {any} */ (letters.nodesReversed()).map((/** @type {Node<string>} */ n) => n.value))
+  assert.deepEqual(Array.from(reversed), ['b', 'a'], 'reversed list created via nodesReversed().map(n => n.value)')
 })
 
 test('nodesReversed - remove current node during iteration', () => {
