@@ -53,9 +53,14 @@ There are three methods for iterating over the contents of a list:
 * [nodesReversed](#nodesreversed) - iterator provides Nodes of the list in reverse
 
 ```javascript
-// reverse a list
-const list = new List(['a', 'b'])
-const reversed = List.from(list.nodesReversed())
+// remove nodes during iteration
+const numbers = List.from([1, 2, 3, 4])
+for (const node of numbers.nodes()) {
+  if (node.value % 2 === 0) {
+    numbers.remove(node)
+  }
+}
+console.log([...numbers]) // prints [1, 3]
 ```
 
 Some methods work with `Node` objects to change the structure of the list. For convenience, other methods work with list values directly. For example, `List.first()` returns the value of the first element, and `List.firstNode()` returns the first `Node`. `Nodes` are required for operations such as `List.insertBefore(node, value)` and `List.remove(node)`.
@@ -396,24 +401,26 @@ Returns **[List][5]\<Type>** a shallow copy of the list with the specified value
 [Generator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator) function that produces each node of the list in order from first to last. The value property of each node provides
 the associated value.
 
-Unexpected results may happen if the list structure is modified during iteration.
+Nodes can be safely removed from the list during iteration.
 
 Parameters:
 
-* `first` **[Node][1]\<Type>?** iteration starts with this node. If first is undefined, the first node returned
+* `firstNode` **[Node][1]\<Type>?** iteration starts with this node. If first is undefined, the first node returned
   is list.firstNode(). (optional, default `undefined`)
-* `last` **[Node][1]\<Type>?** last node returned is list.previousNode(last). If last is undefined, the last
+* `lastNode` **[Node][1]\<Type>?** last node returned is list.previousNode(last). If last is undefined, the last
   node returned is list.lastNode() (optional, default `undefined`)
 
 
 
 ```javascript
-const list = List.from([1, 2, 3, 4])
-const array = []
+
+// Nodes can be removed during iteration
 for (const node of list.nodes()) {
-  array.push(node.value)
+  if (node.value % 2 === 0) {
+    list.remove(node)
+  }
 }
-console.log(array) // prints [1, 2, 3, 4]
+console.log([...list]) // prints [1, 3]
 ```
 
 Returns **[IterableIterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator)<[Node][1]\<Type>>** 
@@ -422,7 +429,19 @@ Returns **[IterableIterator](https://developer.mozilla.org/en-US/docs/Web/JavaSc
 
 [Generator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator) function that produces each node in order from last to first.
 
-Unexpected results may happen if the list structure is modified during iteration.
+Nodes can be safely removed from the list during iteration.
+
+
+
+```javascript
+// Nodes can be removed during iteration
+for (const node of list.nodesReversed()) {
+  if (node.value % 2 === 0) {
+    list.remove(node)
+  }
+}
+console.log([...list]) // prints [1, 3]
+```
 
 Returns **[IterableIterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator)<[Node][1]\<Type>>** 
 

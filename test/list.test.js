@@ -160,6 +160,55 @@ test('push', () => {
   listOk(list, ['A', 'B'], 'push')
 })
 
+test('adding elements - insertAfter, insertBefore, push, unshift boundaries', () => {
+  const list = new List()
+
+  // push to empty list returns the new Node
+  const nodeA = list.push('A')
+  assert.equal(nodeA.value, 'A')
+  assert.equal(list.firstNode(), nodeA)
+  assert.equal(list.lastNode(), nodeA)
+  listOk(list, ['A'], 'push to empty')
+
+  // insertBefore on firstNode
+  const nodeZ = list.insertBefore(nodeA, 'Z')
+  assert.equal(nodeZ.value, 'Z')
+  assert.equal(list.firstNode(), nodeZ)
+  assert.equal(list.nextNode(nodeZ), nodeA)
+  assert.equal(list.previousNode(nodeA), nodeZ)
+  listOk(list, ['Z', 'A'], 'insertBefore on firstNode')
+
+  // insertAfter on lastNode
+  const nodeB = list.insertAfter(nodeA, 'B')
+  assert.equal(nodeB.value, 'B')
+  assert.equal(list.lastNode(), nodeB)
+  assert.equal(list.nextNode(nodeA), nodeB)
+  assert.equal(list.previousNode(nodeB), nodeA)
+  listOk(list, ['Z', 'A', 'B'], 'insertAfter on lastNode')
+
+  // unshift on populated list
+  const node0 = list.unshift('0')
+  assert.equal(node0.value, '0')
+  assert.equal(list.firstNode(), node0)
+  listOk(list, ['0', 'Z', 'A', 'B'], 'unshift on populated list')
+
+  // push on populated list
+  const nodeC = list.push('C')
+  assert.equal(nodeC.value, 'C')
+  assert.equal(list.lastNode(), nodeC)
+  listOk(list, ['0', 'Z', 'A', 'B', 'C'], 'push on populated list')
+
+  // Adding various value types
+  const mixedList = new List()
+  mixedList.push(null)
+  mixedList.push(undefined)
+  mixedList.push(0)
+  mixedList.push(false)
+  mixedList.push({ key: 'val' })
+  assert.equal(mixedList.length, 5)
+  listOk(mixedList, [null, undefined, 0, false, { key: 'val' }], 'adding various types')
+})
+
 test('pop', () => {
   let list = new List()
   assert.equal(list.pop(), undefined, 'pop on empty list returns undefined')
@@ -222,6 +271,89 @@ test('nodes', () => {
   assert.deepEqual(actual, expected, 'nodes provided all nodes of list in order')
 })
 
+test('nodes - remove current node during iteration', () => {
+  // Selective removal (even numbers)
+  const list = List.from([1, 2, 3, 4, 5, 6])
+  const visited = []
+  for (const node of list.nodes()) {
+    visited.push(node.value)
+    if (node.value % 2 === 0) {
+      list.remove(node)
+    }
+  }
+  assert.deepEqual(visited, [1, 2, 3, 4, 5, 6], 'visited all nodes even when removing during iteration')
+  listOk(list, [1, 3, 5], 'nodes removal')
+
+  // Remove all nodes
+  const allList = List.from([1, 2, 3])
+  for (const node of allList.nodes()) {
+    allList.remove(node)
+  }
+  listOk(allList, [], 'nodes remove all')
+
+  // Remove first node only
+  const firstList = List.from([1, 2, 3])
+  for (const node of firstList.nodes()) {
+    if (node.value === 1) firstList.remove(node)
+  }
+  listOk(firstList, [2, 3], 'nodes remove first')
+
+  // Remove last node only
+  const lastList = List.from([1, 2, 3])
+  for (const node of lastList.nodes()) {
+    if (node.value === 3) lastList.remove(node)
+  }
+  listOk(lastList, [1, 2], 'nodes remove last')
+
+  // Remove with range parameters (first, last)
+  const rangeList = List.from([1, 2, 3, 4, 5])
+  const node2 = rangeList.nextNode(rangeList.firstNode())
+  const node5 = rangeList.lastNode()
+  for (const node of rangeList.nodes(node2, node5)) {
+    if (node.value % 2 === 0) rangeList.remove(node)
+  }
+  listOk(rangeList, [1, 3, 5], 'nodes range removal')
+})
+
+test('nodes - add elements during iteration', () => {
+  // insertAfter during iteration
+  const list = List.from(['A', 'C'])
+  const visited = []
+  for (const node of list.nodes()) {
+    visited.push(node.value)
+    if (node.value === 'A') {
+      list.insertAfter(node, 'B')
+    }
+  }
+  // 'A' was visited, then next was already cached as 'C', so visited is ['A', 'C']
+  assert.deepEqual(visited, ['A', 'C'], 'cached next means inserted node after current is skipped in this pass')
+  listOk(list, ['A', 'B', 'C'], 'insertAfter during iteration leaves list intact')
+
+  // insertBefore during iteration
+  const list2 = List.from(['B', 'C'])
+  const visited2 = []
+  for (const node of list2.nodes()) {
+    visited2.push(node.value)
+    if (node.value === 'B') {
+      list2.insertBefore(node, 'A')
+    }
+  }
+  assert.deepEqual(visited2, ['B', 'C'], 'inserted node before current was already passed')
+  listOk(list2, ['A', 'B', 'C'], 'insertBefore during iteration leaves list intact')
+
+  // push during iteration (newly appended element is visited as traversal continues)
+  const list3 = List.from(['A', 'B'])
+  const visited3 = []
+  for (const node of list3.nodes()) {
+    visited3.push(node.value)
+    if (node.value === 'A') {
+      list3.push('C')
+    }
+  }
+  assert.deepEqual(visited3, ['A', 'B', 'C'], 'pushed element at end is visited in traversal')
+  listOk(list3, ['A', 'B', 'C'], 'push during iteration leaves list intact')
+})
+
 test('nodesReversed', () => {
   for (const node of List.from().nodesReversed()) {
     assert.fail(`empty list should not be iterated: ${node}`)
@@ -233,6 +365,87 @@ test('nodesReversed', () => {
     actual.push(node.value)
   }
   assert.deepEqual(actual, ['A', 'B', 'C'], 'nodesReversed provided all nodes of list in reverse order')
+})
+
+test('nodesReversed - remove current node during iteration', () => {
+  // Selective removal (even numbers)
+  const list = List.from([1, 2, 3, 4, 5, 6])
+  const visited = []
+  for (const node of list.nodesReversed()) {
+    visited.push(node.value)
+    if (node.value % 2 === 0) {
+      list.remove(node)
+    }
+  }
+  assert.deepEqual(visited, [6, 5, 4, 3, 2, 1], 'visited all nodes in reverse even when removing during iteration')
+  listOk(list, [1, 3, 5], 'nodesReversed removal')
+
+  // Remove all nodes
+  const allList = List.from([1, 2, 3])
+  for (const node of allList.nodesReversed()) {
+    allList.remove(node)
+  }
+  listOk(allList, [], 'nodesReversed remove all')
+
+  // Remove first encountered in reverse (which is the last node)
+  const lastList = List.from([1, 2, 3])
+  for (const node of lastList.nodesReversed()) {
+    if (node.value === 3) lastList.remove(node)
+  }
+  listOk(lastList, [1, 2], 'nodesReversed remove last')
+
+  // Remove last encountered in reverse (which is the first node)
+  const firstList = List.from([1, 2, 3])
+  for (const node of firstList.nodesReversed()) {
+    if (node.value === 1) firstList.remove(node)
+  }
+  listOk(firstList, [2, 3], 'nodesReversed remove first')
+
+  // Single element list removal
+  const singleList = List.of(42)
+  for (const node of singleList.nodesReversed()) {
+    singleList.remove(node)
+  }
+  listOk(singleList, [], 'nodesReversed single element removal')
+})
+
+test('nodesReversed - add elements during iteration', () => {
+  // insertBefore during reverse iteration
+  const list = List.from(['A', 'C'])
+  const visited = []
+  for (const node of list.nodesReversed()) {
+    visited.push(node.value)
+    if (node.value === 'C') {
+      list.insertBefore(node, 'B')
+    }
+  }
+  // 'C' was visited, then prev was already cached as 'A', so visited is ['C', 'A']
+  assert.deepEqual(visited, ['C', 'A'], 'cached prev means inserted node before current is skipped in this pass')
+  listOk(list, ['A', 'B', 'C'], 'insertBefore during reverse iteration leaves list intact')
+
+  // insertAfter during reverse iteration
+  const list2 = List.from(['A', 'B'])
+  const visited2 = []
+  for (const node of list2.nodesReversed()) {
+    visited2.push(node.value)
+    if (node.value === 'B') {
+      list2.insertAfter(node, 'C')
+    }
+  }
+  assert.deepEqual(visited2, ['B', 'A'], 'inserted node after current was already passed')
+  listOk(list2, ['A', 'B', 'C'], 'insertAfter during reverse iteration leaves list intact')
+
+  // unshift during reverse iteration (newly prepended element is visited as reverse traversal continues)
+  const list3 = List.from(['B', 'C'])
+  const visited3 = []
+  for (const node of list3.nodesReversed()) {
+    visited3.push(node.value)
+    if (node.value === 'C') {
+      list3.unshift('A')
+    }
+  }
+  assert.deepEqual(visited3, ['C', 'B', 'A'], 'prepended element at front is visited in reverse traversal')
+  listOk(list3, ['A', 'B', 'C'], 'unshift during reverse iteration leaves list intact')
 })
 
 /**

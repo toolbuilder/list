@@ -362,42 +362,61 @@ export class List {
    * Generator function that produces each node of the list in order from first to last. The value property of each node provides
    * the associated value.
    *
-   * Unexpected results may happen if the list structure is modified during iteration.
+   * Nodes can be safely removed from the list during iteration.
    *
-   * @param {Node<Type>} [first] - iteration starts with this node. If first is undefined, the first node returned
+   * @param {Node<Type>} [firstNode] - iteration starts with this node. If first is undefined, the first node returned
    * is list.firstNode().
-   * @param {Node<Type>} [last] - last node returned is list.previousNode(last). If last is undefined, the last
+   * @param {Node<Type>} [lastNode] - last node returned is list.previousNode(last). If last is undefined, the last
    * node returned is list.lastNode()
    * @returns {IterableIterator<Node<Type>>}
    * @example
-   * const list = List.from([1, 2, 3, 4])
-   * const array = []
+   *
+   * // Nodes can be removed during iteration
    * for (const node of list.nodes()) {
-   *   array.push(node.value)
+   *   if (node.value % 2 === 0) {
+   *     list.remove(node)
+   *   }
    * }
-   * console.log(array) // prints [1, 2, 3, 4]
+   * console.log([...list]) // prints [1, 3]
    */
-  * nodes (first = undefined, last = undefined) {
-    let current = first || this.head.next
-    const tail = last || this.tail
+  * nodes (firstNode = undefined, lastNode = undefined) {
+    let current = firstNode || this.head.next
+    const tail = lastNode || this.tail
     while (current && current !== tail) {
+      const next = current.next
       yield current
-      current = current.next
+      current = next
     }
   }
 
   /**
    * Generator function that produces each node in order from last to first.
    *
-   * Unexpected results may happen if the list structure is modified during iteration.
+   * Nodes can be safely removed from the list during iteration.
    *
    * @returns {IterableIterator<Node<Type>>}
+   * @example
+   * const list = List.from([1, 2, 3, 4])
+   * const array = []
+   * for (const node of list.nodesReversed()) {
+   *   array.push(node.value)
+   * }
+   * console.log(array) // prints [4, 3, 2, 1]
+   *
+   * // Nodes can be removed during iteration
+   * for (const node of list.nodesReversed()) {
+   *   if (node.value % 2 === 0) {
+   *     list.remove(node)
+   *   }
+   * }
+   * console.log([...list]) // prints [1, 3]
    */
   * nodesReversed () {
     let current = this.tail.prev
     while (current && current !== this.head) {
+      const prev = current.prev
       yield current
-      current = current.prev
+      current = prev
     }
   }
 
