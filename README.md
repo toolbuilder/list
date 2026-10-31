@@ -54,26 +54,32 @@ const list4 = list1.slice() // optional parameters will produce subset
 
 ### Iteration
 
-There are three methods for iterating over the contents of a list:
+There are four methods for iterating over the contents of a list:
 
-* [`Symbol.iterator`](#symboliterator) - iterator provides values of the list
+* [`values`](#values) - iterator provides values of the list
+* [`Symbol.iterator`](#symboliterator) - default iterable protocol over values of the list
 * [`nodes`](#nodes) - iterator provides Nodes of the list
 * [`nodesReversed`](#nodesreversed) - iterator provides Nodes of the list in reverse
 
 ```javascript
+// filter and transform values using iterator helpers
+const numbers = List.of(1, 2, 3, 4, 5, 6)
+const evens = numbers.values().filter(n => n % 2 === 0).toArray()
+console.log(evens) // prints [2, 4, 6]
+
 // reverse a list
 const list = new List(['a', 'b'])
 const reversed = List.from(list.nodesReversed().map(n => n.value))
 console.log([...reversed]) // prints ['b', 'a']
 
 // remove nodes during iteration
-const numbers = List.from([1, 2, 3, 4])
-for (const node of numbers.nodes()) {
+const digits = List.from([1, 2, 3, 4])
+for (const node of digits.nodes()) {
   if (node.value % 2 === 0) {
-    numbers.remove(node)
+    digits.remove(node)
   }
 }
-console.log([...numbers]) // prints [1, 3]
+console.log([...digits]) // prints [1, 3]
 ```
 
 ### Value Methods vs. Node Methods
@@ -90,6 +96,7 @@ These methods use values, not Nodes:
 * [`unshift`](#unshift) - returns a Node, but accepts a value
 * [`from`](#from) - static constructor from `Iterable`
 * [`of`](#of) - static constructor from argument list
+* [`values`](#values)
 * [`Symbol.iterator`](#symboliterator)
 
 ---
@@ -128,6 +135,7 @@ The `List` class is generic (`List<Type>`).
 | [`list.slice([firstNode], [lastNode])`](#slice) | `slice(firstNode?, lastNode?): List<Type>` | `List<Type>` | Shallow copy of list or range |
 | [`list.nodes([firstNode], [lastNode])`](#nodes) | `nodes(firstNode?, lastNode?): IterableIterator<Node<Type>>` | `IterableIterator<Node<Type>>` | Generator yielding Nodes (safe removal) |
 | [`list.nodesReversed()`](#nodesreversed) | `nodesReversed(): IterableIterator<Node<Type>>` | `IterableIterator<Node<Type>>` | Generator yielding Nodes in reverse (safe removal) |
+| [`list.values([firstNode], [lastNode])`](#values) | `values(firstNode?, lastNode?): IterableIterator<Type>` | `IterableIterator<Type>` | Generator yielding values |
 | [`list[Symbol.iterator]([firstNode], [lastNode])`](#symboliterator) | `[Symbol.iterator](first?, last?): IterableIterator<Type>` | `IterableIterator<Type>` | Default iterable protocol over values |
 | [`node.value`](#node-value) | `node.value: Type` | `Type` | Value stored in the node |
 | [`node.inList()`](#inlist) | `node.inList(): boolean` | `boolean` | Whether node is currently in a list |
@@ -557,6 +565,28 @@ console.log([...numbers]) // prints [1, 3]
 const letters = new List(['a', 'b'])
 const reversed = List.from(letters.nodesReversed().map(n => n.value))
 console.log([...reversed]) // prints ['b', 'a']
+```
+
+---
+
+### `list.values([firstNode], [lastNode])`
+<a id="values"></a>
+
+Provides an iterator over the **values** in the list. This makes it convenient to use iterator helper methods such as `filter()`, `map()`, and `toArray()`.
+
+- **Preconditions**:
+  - `firstNode == null || this.includes(firstNode)`
+  - `lastNode == null || this.includes(lastNode)`
+  - If both `firstNode` and `lastNode` are provided, `lastNode` must follow or equal `firstNode`.
+- **Parameters**:
+  - `firstNode` (`Node<Type>`, optional, default `undefined`): Iteration starts with this node.
+  - `lastNode` (`Node<Type>`, optional, default `undefined`): Iteration ends before this node.
+- **Returns**: `IterableIterator<Type>` — Generator yielding values.
+
+```javascript
+const list = List.from([1, 2, 3, 4, 5, 6])
+const evens = list.values().filter(n => n % 2 === 0).toArray()
+console.log(evens) // prints [2, 4, 6]
 ```
 
 ---

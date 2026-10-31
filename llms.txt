@@ -104,6 +104,8 @@ import { List, Node } from '@toolbuilder/list'
   - If both `firstNode` and `lastNode` are provided, `lastNode` must follow or equal `firstNode`.
 
 #### Iteration
+- `list.values(firstNode?: Node<Type>, lastNode?: Node<Type>): IterableIterator<Type>`
+  Yields each value in order from `firstNode` up to (but not including) `lastNode`. Convenient for iterator helpers such as `filter()`, `map()`, and `toArray()`.
 - `list[Symbol.iterator](firstNode?: Node<Type>, lastNode?: Node<Type>): IterableIterator<Type>`
   Default iterator producing the *values* of the list from `firstNode` up to `lastNode`. Supports `for (const value of list)` and spread `[...list]`.
 - `list.nodes(firstNode?: Node<Type>, lastNode?: Node<Type>): IterableIterator<Node<Type>>`

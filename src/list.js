@@ -495,6 +495,28 @@ export class List {
   }
 
   /**
+   * Provides an iterator over the *values* in the list in order from first to last.
+   *
+   * Preconditions:
+   * - `firstNode == null || this.includes(firstNode)`
+   * - `lastNode == null || this.includes(lastNode)`
+   * - If both `firstNode` and `lastNode` are provided, `lastNode` must follow or be equal to `firstNode`.
+   *
+   * @param {Node<Type>} [firstNode] - iteration starts with this node. If firstNode is undefined, the first value returned
+   * is list.first().
+   * @param {Node<Type>} [lastNode] - last value returned is list.previousNode(lastNode).value. If lastNode is undefined, the last
+   * value returned is list.last()
+   * @returns {IterableIterator<Type>}
+   * @example
+   * const list = List.from([1, 2, 3, 4])
+   * const evens = list.values().filter(n => n % 2 === 0).toArray()
+   * console.log(evens) // prints [2, 4]
+   */
+  values (firstNode = undefined, lastNode = undefined) {
+    return this[Symbol.iterator](firstNode, lastNode)
+  }
+
+  /**
    * Iterable protocol over the *values* in the list.
    *
    * Preconditions:

@@ -749,3 +749,34 @@ test('slice', () => {
     assert.deepEqual(actual, expected, description)
   })
 })
+
+test('values', () => {
+  for (const value of List.from().values()) {
+    assert.fail(`empty list should not be iterated: ${value}`)
+  }
+
+  const expected = ['A', 'B', 'C', 'D']
+  const list = List.from(expected)
+  const actual = []
+  for (const value of list.values()) {
+    actual.push(value)
+  }
+  assert.deepEqual(actual, expected, 'values provided all values of list in order')
+  assert.deepEqual([...list.values()], expected, 'spread operator works with values()')
+
+  const numbers = List.of(1, 2, 3, 4, 5, 6)
+  const evens = /** @type {any} */ (numbers.values()).filter((/** @type {number} */ n) => n % 2 === 0).toArray()
+  assert.deepEqual(evens, [2, 4, 6], 'values().filter().toArray() works')
+})
+
+test('values with range parameters', () => {
+  rangeTestCases().forEach(([description, list, parameters, expected]) => {
+    const [first, last] = parameters
+    const actual = []
+    for (const value of list.values(first, last)) {
+      actual.push(value)
+    }
+    assert.deepEqual(actual, expected, description)
+  })
+})
+
