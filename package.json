@@ -30,7 +30,8 @@
   "types": "./src/list.d.ts",
   "files": [
     "src",
-    "llms.txt"
+    "llms.txt",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -38,6 +39,7 @@
     "test": "node --test 'test/**/*.test.js'",
     "check": "pnpm run check:types && pnpm run build && pnpm test",
     "validate:package": "npx -y publint && npx -y @arethetypeswrong/cli --pack . --profile esm-only",
+    "prepack": "pnpm run build",
     "release": "changelogen --release --no-github"
   },
   "devDependencies": {

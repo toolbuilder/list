@@ -91,7 +91,7 @@ import { List, Node } from '@toolbuilder/list'
 
 #### Search & Membership
 - `list.find(callback: (value: Type, list: List<Type>) => any, thisArg?: any): Node<Type> | undefined`
-  Iterates through the list and returns the first `Node` where `callback(value, this)` returns truthy. Returns `undefined` if no match is found. Time: $O(n)$.
+  Iterates through the list and returns the first `Node` where `callback(value, list)` returns truthy. Returns `undefined` if no match is found. Time: $O(n)$.
 - `list.includes(node?: Node<Type>): boolean`
   Returns `true` if `node` is an active element in this list, `false` otherwise. Time: $O(n)$.
 
@@ -106,10 +106,22 @@ import { List, Node } from '@toolbuilder/list'
 #### Iteration
 - `list.values(firstNode?: Node<Type>, lastNode?: Node<Type>): IterableIterator<Type>`
   Yields each value in order from `firstNode` up to (but not including) `lastNode`. Convenient for iterator helpers such as `filter()`, `map()`, and `toArray()`.
+  *Preconditions*:
+  - `firstNode == null || this.includes(firstNode)`
+  - `lastNode == null || this.includes(lastNode)`
+  - If both `firstNode` and `lastNode` are provided, `lastNode` must follow or equal `firstNode`.
 - `list[Symbol.iterator](firstNode?: Node<Type>, lastNode?: Node<Type>): IterableIterator<Type>`
   Default iterator producing the *values* of the list from `firstNode` up to `lastNode`. Supports `for (const value of list)` and spread `[...list]`.
+  *Preconditions*:
+  - `firstNode == null || this.includes(firstNode)`
+  - `lastNode == null || this.includes(lastNode)`
+  - If both `firstNode` and `lastNode` are provided, `lastNode` must follow or equal `firstNode`.
 - `list.nodes(firstNode?: Node<Type>, lastNode?: Node<Type>): IterableIterator<Node<Type>>`
   Generator yielding each `Node` from `firstNode` up to `lastNode`. Nodes can be safely removed with `list.remove(node)` during iteration.
+  *Preconditions*:
+  - `firstNode == null || this.includes(firstNode)`
+  - `lastNode == null || this.includes(lastNode)`
+  - If both `firstNode` and `lastNode` are provided, `lastNode` must follow or equal `firstNode`.
 - `list.nodesReversed(): IterableIterator<Node<Type>>`
   Generator yielding each `Node` in reverse order from tail to head. Nodes can be safely removed with `list.remove(node)` during iteration.
 

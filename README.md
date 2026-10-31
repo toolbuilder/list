@@ -2,7 +2,13 @@
 
 Small, mutable, double-linked, iterable list for JavaScript and TypeScript.
 
-`List` supports iteration over values and nodes. If you wish to have transformation functions like map, filter, forEach, and such, please use an iterable or Observable library. One such possibility is [Iterablefu](https://github.com/toolbuilder/iterablefu).
+### Why use `@toolbuilder/list`?
+
+* **$O(1)$ operations at both ends**: `push`, `pop`, `shift`, and `unshift` all execute in constant time. In standard JavaScript arrays, `shift()` and `unshift()` are $O(n)$ operations because elements must be shifted in memory.
+* **$O(1)$ arbitrary insertion and removal**: Insert before or after any known node, or remove it in constant time—no array splicing or element shifting required.
+* **Safe in-place mutation during iteration**: Safely remove nodes while traversing via `list.nodes()` or `list.nodesReversed()` without index drift or skipped elements.
+* **Native Iterator Helpers**: `List` iterators seamlessly support standard JavaScript [Iterator helpers](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator) (`map`, `filter`, `take`, `drop`, `toArray`, etc.) without requiring external utility or observable libraries.
+* **Zero dependencies & TypeScript ready**: Lightweight footprint with complete TypeScript definitions (`List<Type>`, `Node<Type>`) included.
 
 For LLM-assisted development and agent tooling, structured context is available in [llms.txt](./llms.txt).
 
@@ -10,6 +16,62 @@ For LLM-assisted development and agent tooling, structured context is available 
 
 ```bash
 npm install --save @toolbuilder/list
+```
+
+## Examples
+
+### Priority Queue
+
+A naive insertion-sorted priority queue demonstrates searching, inserting relative to nodes, pushing, peeking, and fast $O(1)$ removals from either end:
+
+```javascript
+import { List } from '@toolbuilder/list'
+
+// Sort items into priority order: ['A', 'B', 'C', 'D']
+const queue = new List()
+
+for (const item of ['D', 'A', 'C', 'B']) {
+  // Find the first node with a higher value (lower priority)
+  const next = queue.find(value => value > item)
+  if (next) {
+    queue.insertBefore(next, item) // O(1) insert before node
+  } else {
+    queue.push(item) // O(1) append to end
+  }
+}
+
+console.log(queue.length)  // prints 4
+console.log(queue.first()) // prints 'A' (peek highest priority)
+console.log(queue.last())  // prints 'D' (peek lowest priority)
+
+console.log(queue.shift()) // prints 'A' (O(1) remove highest priority from front)
+console.log(queue.pop())   // prints 'D' (O(1) remove lowest priority from back)
+console.log(queue.values().toArray())    // prints ['B', 'C']
+
+// Find an arbitrary node (O(n))
+const nodeB = queue.find(value => value === 'B')
+// Remove an arbitrary node in O(1)
+if (nodeB) queue.remove(nodeB)
+console.log([...queue])    // prints ['C']
+```
+
+### Iterator Helpers
+
+`List` iterators work out of the box with modern JavaScript Iterator helpers (`map`, `filter`, `take`, `drop`, `toArray`, etc.):
+
+```javascript
+import { List } from '@toolbuilder/list'
+
+const numbers = List.of(1, 2, 3, 4, 5, 6)
+
+// Filter and map values directly from list.values()
+const doubledEvens = numbers
+  .values()
+  .filter(n => n % 2 === 0)
+  .map(n => n * 2)
+  .toArray()
+
+console.log(doubledEvens) // prints [4, 8, 12]
 ```
 
 ## Getting Started
@@ -21,23 +83,6 @@ import { List } from '@toolbuilder/list'
 ```
 
 > **TypeScript**: You can also import `Node` for explicit type annotations: `import { List, Node } from '@toolbuilder/list'`.
-
-### Quick Example
-
-```javascript
-import { List } from '@toolbuilder/list'
-
-const list = new List(['A', 'B', 'D'])
-console.log(list.length) // prints 3
-list.push('E') // add 'E' to the end of the list
-console.log(list.first()) // prints 'A'
-const node = list.find(value => value === 'B')
-if (node) list.insertAfter(node, 'C') // list is ['A', 'B', 'C', 'D', 'E'] now
-console.log(list.last()) // prints 'E'
-for (const value of list) {
-  // do something here
-}
-```
 
 ### Construction
 
@@ -52,6 +97,37 @@ const list3 = List.of('A', 'B', 'C') // parameters optional
 const list4 = list1.slice() // optional parameters will produce subset
 ```
 
+### Insertion and Removal
+
+`List` provides fast $O(1)$ methods to insert and remove elements at either end, or at any position where you have a `Node` reference:
+
+```javascript
+import { List } from '@toolbuilder/list'
+
+const list = new List()
+
+// Add to ends (O(1)) - returns the newly created Node
+list.push('C')    // appends to tail: ['C']
+list.unshift('A') // prepends to head: ['A', 'C']
+
+// Insert relative to an existing Node (O(1))
+const nodeA = list.firstNode()
+if (nodeA) {
+  list.insertAfter(nodeA, 'B') // ['A', 'B', 'C']
+}
+
+// Remove from ends (O(1)) - returns the removed value
+console.log(list.shift()) // prints 'A' (list is now ['B', 'C'])
+console.log(list.pop())   // prints 'C' (list is now ['B'])
+
+// Remove an arbitrary node (O(1))
+const nodeB = list.firstNode()
+if (nodeB) {
+  list.remove(nodeB) // list is now empty
+}
+console.log(list.length) // prints 0
+```
+
 ### Iteration
 
 There are four methods for iterating over the contents of a list:
@@ -62,21 +138,21 @@ There are four methods for iterating over the contents of a list:
 * [`nodesReversed`](#nodesreversed) - iterator provides Nodes of the list in reverse
 
 ```javascript
-// filter and transform values using iterator helpers
+// Filter and transform values using standard Iterator helpers
 const numbers = List.of(1, 2, 3, 4, 5, 6)
 const evens = numbers.values().filter(n => n % 2 === 0).toArray()
 console.log(evens) // prints [2, 4, 6]
 
-// reverse a list
-const list = new List(['a', 'b'])
-const reversed = List.from(list.nodesReversed().map(n => n.value))
-console.log([...reversed]) // prints ['b', 'a']
+// Reverse iteration
+const letters = List.of('A', 'B', 'C')
+const reversed = letters.nodesReversed().map(node => node.value).toArray()
+console.log(reversed) // prints ['C', 'B', 'A']
 
-// remove nodes during iteration
+// Safely remove nodes during iteration
 const digits = List.from([1, 2, 3, 4])
 for (const node of digits.nodes()) {
   if (node.value % 2 === 0) {
-    digits.remove(node)
+    digits.remove(node) // safe to mutate list during traversal
   }
 }
 console.log([...digits]) // prints [1, 3]
@@ -98,6 +174,17 @@ These methods use values, not Nodes:
 * [`of`](#of) - static constructor from argument list
 * [`values`](#values)
 * [`Symbol.iterator`](#symboliterator)
+
+These methods work with `Node` references:
+
+* [`firstNode`](#firstnode) / [`lastNode`](#lastnode) - retrieve boundary nodes
+* [`previousNode`](#previousnode) / [`nextNode`](#nextnode) - navigate adjacent nodes
+* [`insertAfter`](#insertafter) / [`insertBefore`](#insertbefore) - insert values relative to a node
+* [`remove`](#remove) - detach a node ($O(1)$)
+* [`includes`](#includes) - verify node membership
+* [`slice`](#slice) - shallow copy of list or range
+* [`nodes`](#nodes) / [`nodesReversed`](#nodesreversed) - iterate over node references
+* [`find`](#find) - bridges values and nodes: tests values via predicate and returns the matching `Node` reference
 
 ---
 
@@ -131,12 +218,12 @@ The `List` class is generic (`List<Type>`).
 | [`list.insertBefore(nextNode, value)`](#insertbefore) | `insertBefore(nextNode, value): Node<Type>` | `Node<Type>` | Inserts value before `nextNode` ($O(1)$) |
 | [`list.remove(node)`](#remove) | `remove(node): void` | `void` | Removes node from list ($O(1)$) |
 | [`list.find(callback, [thisArg])`](#find) | `find(callback, thisArg?): Node<Type> \| undefined` | `Node<Type> \| undefined` | Finds first node matching predicate ($O(n)$) |
-| [`list.includes(node)`](#includes) | `includes(node?): boolean` | `boolean` | Checks if node belongs to this list |
+| [`list.includes(node)`](#includes) | `includes(node?): boolean` | `boolean` | Checks if node belongs to this list ($O(n)$) |
 | [`list.slice([firstNode], [lastNode])`](#slice) | `slice(firstNode?, lastNode?): List<Type>` | `List<Type>` | Shallow copy of list or range |
 | [`list.nodes([firstNode], [lastNode])`](#nodes) | `nodes(firstNode?, lastNode?): IterableIterator<Node<Type>>` | `IterableIterator<Node<Type>>` | Generator yielding Nodes (safe removal) |
 | [`list.nodesReversed()`](#nodesreversed) | `nodesReversed(): IterableIterator<Node<Type>>` | `IterableIterator<Node<Type>>` | Generator yielding Nodes in reverse (safe removal) |
 | [`list.values([firstNode], [lastNode])`](#values) | `values(firstNode?, lastNode?): IterableIterator<Type>` | `IterableIterator<Type>` | Generator yielding values |
-| [`list[Symbol.iterator]([firstNode], [lastNode])`](#symboliterator) | `[Symbol.iterator](first?, last?): IterableIterator<Type>` | `IterableIterator<Type>` | Default iterable protocol over values |
+| [`list[Symbol.iterator]([firstNode], [lastNode])`](#symboliterator) | `[Symbol.iterator](firstNode?, lastNode?): IterableIterator<Type>` | `IterableIterator<Type>` | Default iterable protocol over values |
 | [`node.value`](#node-value) | `node.value: Type` | `Type` | Value stored in the node |
 | [`node.inList()`](#inlist) | `node.inList(): boolean` | `boolean` | Whether node is currently in a list |
 
@@ -450,7 +537,7 @@ console.log(node.value) // prints 'A'
 ### `list.find(callback, [thisArg])`
 <a id="find"></a>
 
-Finds the first node in the list where `callback(value, this)` returns truthy.
+Finds the first node in the list where `callback(value, list)` returns truthy.
 
 - **Parameters**:
   - `callback` (`FindFunction<Type>`): Function called with `(value, list)` for each value in the list until it returns truthy.
@@ -648,6 +735,9 @@ console.log(node?.value) // prints 'A'
 Determines whether the node is currently contained within a list.
 
 - **Returns**: `boolean` — `true` if the node is in a list, `false` otherwise (e.g., after being removed).
+- **Complexity**: $O(1)$
+
+> **Note**: `node.inList()` is a constant-time check that the node is attached to a list and has not been removed. To verify that a node belongs specifically to a particular `List` instance, use [`list.includes(node)`](#includes) ($O(n)$).
 
 ```javascript
 const list = List.of('A', 'B')
@@ -688,15 +778,6 @@ See the [change log](./CHANGELOG.md).
 ## Contributing
 
 Contributions are welcome. Please create a pull request.
-
-* I use [pnpm](https://pnpm.io/) instead of npm.
-* Workflow:
-  * `pnpm install` to install dependencies
-  * `pnpm test` to run unit tests
-  * `pnpm run check:types` to type-check the project
-  * `pnpm run build` to generate TypeScript declaration files
-  * `pnpm run check` to run type checks, build, and tests
-  * `pnpm run validate:package` to validate package exports and types with publint and @arethetypeswrong/cli
 
 ## Issues
 

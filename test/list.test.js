@@ -72,7 +72,7 @@ test('lastNode', () => {
   list = new List([1, 2, 3])
   const last = list.lastNode()
   assert.ok(last != null)
-  assert.equal(last.value, 3, 'lastNode returns first node of non-empty list')
+  assert.equal(last.value, 3, 'lastNode returns last node of non-empty list')
 })
 
 test('nextNode', () => {
@@ -743,6 +743,9 @@ test('Symbol.iterator with range parameters', () => {
 })
 
 test('slice', () => {
+  const list = List.from(['A', 'B', 'C', 'D'])
+  assert.deepEqual([...list.slice()], ['A', 'B', 'C', 'D'], 'slice with no parameters copies entire list')
+
   rangeTestCases().forEach(([description, list, parameters, expected]) => {
     const [first, last] = parameters
     const actual = [...list.slice(first, last)]

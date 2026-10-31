@@ -6,7 +6,7 @@
  * and an `inList` method that indicates whether the node is currently in a list.
  * Other properties and methods of the Node object are subject to change, and are not considered part of the public API.
  *
- * @template Type
+ * @template [Type=any]
  * @example
  * const list = List.of('A', 'C')
  * const firstNode = list.firstNode()
@@ -70,7 +70,7 @@ export class Node {
 /**
  * Double-linked list.
  *
- * @template Type
+ * @template [Type=any]
  */
 export class List {
   /**
@@ -106,7 +106,7 @@ export class List {
   /**
    * Static constructor.
    *
-   * @template Type
+   * @template [Type=any]
    * @param {Iterable<Type> | null} [iterable] - build list from iterable, may be null
    * @returns {List<Type>}
    * @example
@@ -120,7 +120,7 @@ export class List {
   /**
    * Static constructor from parameter values.
    *
-   * @template Type
+   * @template [Type=any]
    * @param {...Type} values - each value becomes an element of the list in the order provided
    * @returns {List<Type>}
    * @example
@@ -549,7 +549,7 @@ export class List {
 /**
  * Callback function for find. Returns truthy when value is found.
  *
- * @template Type
+ * @template [Type=any]
  * @callback FindFunction
  * @param {Type} value - candidate list value
  * @param {List<Type>} [list] - the list instance
