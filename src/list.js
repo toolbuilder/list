@@ -138,7 +138,7 @@ export class List {
    * console.log(list.first()) // prints 'a'
    */
   first () {
-    return (this.length === 0) ? undefined : this.firstNode()?.value
+    return this.firstNode()?.value
   }
 
   /**
@@ -150,7 +150,7 @@ export class List {
    * console.log(list.last()) // prints 'C'
    */
   last () {
-    return (this.length === 0) ? undefined : this.lastNode()?.value
+    return this.lastNode()?.value
   }
 
   /**
@@ -378,7 +378,7 @@ export class List {
    * console.log(node.value) // prints 'A'
    */
   unshift (value) {
-    const firstNode = (this.length === 0) ? this.tail : (this.head.next ?? this.tail)
+    const firstNode = this.head.next ?? this.tail
     return this.insertBefore(firstNode, value)
   }
 
